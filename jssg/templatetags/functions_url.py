@@ -85,6 +85,9 @@ def url_for_slug_path(url_path: str) -> str:
     # Verify that the page exists
     for page in Page.load_glob(all=True):
         if page.slug == slug and page.rel_folder_path == dir:
-            return url_path + ".html"
+            if url_path.endswith("/index"):
+                return url_path.rstrip("index")
+            else:
+                return url_path + ".html"
 
     raise Exception("page for '%s' url not found (dead link)" % url_path)

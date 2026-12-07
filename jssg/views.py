@@ -57,6 +57,8 @@ class PageView(DetailView):
     def get_object(self, queryset=None) -> Model:
         if "dir" not in self.kwargs.keys():
             self.kwargs["dir"] = ""
+        if "slug" not in self.kwargs.keys():
+            self.kwargs["slug"] = "index"
         model = self.model.load_page_with_slug(self.kwargs["slug"], self.kwargs["dir"])
         return model
 

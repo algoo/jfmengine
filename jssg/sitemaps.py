@@ -23,11 +23,11 @@ class MySitemap(Sitemap):
         items = []
         found_items = self._jssg_sitemap_items()
         # Exclude items if their location is found in locations to exclude
-        items = [
-            item
-            for item in found_items
-            if self.location(item) not in settings.JFME_SITEMAP_EXCLUDED_LOCATIONS
-        ]
+        items = []
+        for item in found_items:
+            if self.location(item) not in settings.JFME_SITEMAP_EXCLUDED_LOCATIONS:
+                print(f"NEW ITEM : {item}")
+                items.append(item)
 
         return items
 
@@ -54,10 +54,11 @@ class PageSitemap(MySitemap):
         return list(Page.load_glob(all=True))
 
     def location(self, page) -> str:
-        if page.rel_folder_path != "":
-            return "/" + page.rel_folder_path + "/" + page.slug + ".html"
+        path_part = f"/{page.rel_folder_path}"  # only / if no relative folder
+        if page.slug == "index":
+            return f"{path_part}/"  # only adds a trailing slash when the page s index
         else:
-            return "/" + page.slug + ".html"
+            return f"{path_part}/{page.slug}.html"
 
     def lastmod(self, post) -> datetime:
         return datetime.fromtimestamp(post.path.lstat().st_mtime, tz=timezone.utc)

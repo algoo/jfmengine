@@ -58,7 +58,8 @@ def static_with_hash(path):
         try:
             hashed_name = staticfiles_storage.stored_name(path)
             return staticfiles_storage.url(hashed_name)
-        except ValueError:
+        except ValueError as e:
+            print(e)
             # File not in manifest, return unhashed URL
             return staticfiles_storage.url(path)
     else:
@@ -72,6 +73,7 @@ def environment(**options):
         {
             "static": static_with_hash,  # instead of staticfiles_storage.url or even static
             "url": reverse,
+            "url_for": reverse,  # added for ease of use only (same naming as in django templates)
             "markdown": markdown,
             "url_for_slug": url_for_slug,
             "url_for_slug_path": url_for_slug_path,

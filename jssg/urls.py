@@ -39,6 +39,12 @@ urlpatterns = [
         name="page",
         distill_func=Page.get_pages,
     ),
+    distill_re_path(
+        r"^(?!posts/)(?P<dir>[a-zA-Z-/]+)/$",
+        views.PageView.as_view(),
+        name="page",
+        distill_func=Page.get_pages,
+    ),
     distill_path(
         "sitemap.xml",
         sitemap,

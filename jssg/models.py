@@ -359,7 +359,14 @@ class Document:
                 files += (p / dir).rglob(glob)
             else:
                 files += (p / dir).glob(glob)
-        return map(cls.load, files)
+        # FIXME return map(cls.load, files)
+        res = []
+        for f in files:
+            print(f"ABOUT TO PROCESS file {f}")
+            res.append(cls.load(f))
+            print(f"file {f} processed === {files}")
+
+        return res
 
     @classmethod
     def make_imports(cls):
@@ -432,7 +439,17 @@ class Page(Document):
         #     if page.slug == slug:
         #        return page
 
-        return next(filter(lambda p: p.slug == slug, cls.load_glob(dir=dir)))
+        # return next(filter(lambda p: p.slug == slug, cls.load_glob(dir=dir)))
+
+        pages = cls.load_glob(dir=dir)
+
+        for p in pages:
+            if p.slug == slug:
+                return p
+
+        raise StopIteration  # or raise a more meaningful error like:
+
+        # raise ValueError(f"No page found with slug '{slug}'")
 
     @classmethod
     def load_glob(
@@ -443,15 +460,17 @@ class Page(Document):
 
     @classmethod
     def get_pages(cls):
-        return (
-            (
-                {"slug": p.slug}
-                if p.rel_folder_path == ""
-                else {"dir": p.rel_folder_path, "slug": p.slug}
-            )
-            for p in Page.load_glob(all=True)
-        )
+        pages = Page.load_glob(all=True)
 
+        result = []
+        for p in pages:
+            if p.rel_folder_path == "":
+                page_dict = {"slug": p.slug}
+            else:
+                page_dict = {"dir": p.rel_folder_path, "slug": p.slug}
+            result.append(page_dict)
+
+        return result
 
 class Post(Page):
     """A webblog post."""
